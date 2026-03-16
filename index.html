@@ -1,1 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Indirect Proportion Quiz (Machines & Time)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#eef3fb;
+      --card:#ffffff;
+      --accent:#5b73f1;
+      --accent-2:#3846a5;
+      --danger:#c62828;
+      --text:#111827;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 85% -20%, #dfe6ff 0, transparent 60%),
+        radial-gradient(1200px 600px at -10% 110%, #ffdfe6 0, transparent 60%),
+        var(--bg);
+      min-height:100vh;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:2rem 1rem;
+    }
+    .card{
+      width:min(750px,96%);
+      background:var(--card);
+      border-radius:1rem;
+      box-shadow:0 12px 30px rgba(31,41,55,.18);
+      overflow:hidden;
+    }
+    .header{
+      padding:1.2rem 1.6rem;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:#fff;
+      display:flex;
+      align-items:center;
+      gap:1rem;
+      flex-wrap:wrap;
+    }
+    .header h1{margin:0;font-size:1.25rem;letter-spacing:.3px}
+    .badge{
+      display:inline-flex;align-items:center;gap:.4rem;
+      padding:.25rem .55rem;border-radius:.5rem;background:rgba(255,255,255,.15);
+      font-weight:700;font-size:.85rem
+    }
+    .body{padding:1.4rem 1.6rem}
+    #question{font-weight:700;line-height:1.55;margin:.4rem 0 1rem;font-size:1.05rem}
+    label[for="ansInput"]{font-weight:700}
+    input[type="number"]{
+      width:100%;max-width:240px;margin-top:.25rem;
+      font-size:1.05rem;padding:.55rem .7rem;border:2px solid #c6cfd9;border-radius:.45rem
+    }
+    input[type="number"]:focus{outline:none;border-color:var(--accent)}
+    .controls{margin-top:1rem}
+    button{
+      border:none;border-radius:.45rem;cursor:pointer;font-weight:700;
+      padding:.6rem 1.1rem;font-size:.98rem;letter-spacing:.2px;margin:.2rem .15rem;
+      transition:transform .06s ease, background .15s ease, box-shadow .2s ease;
+    }
+    #checkBtn{background:var(--accent);color:#fff;box-shadow:0 6px 14px rgba(91,115,241,.35)}
+    #checkBtn:hover{background:#4e63d6}
+    #checkBtn:active{transform:translateY(1px)}
+    #nextBtn{background:#111827;color:#fff;display:none}
+    #nextBtn:hover{background:#0b1220}
+    #feedback{min-height:1.6rem;margin-top:.6rem;font-weight:800}
+    .no{color:var(--danger)} /* Only wrong answers show in red */
 
+    /* Start overlay */
+    #overlay{
+      position:fixed;inset:0;background:rgba(16,24,40,.75);
+      display:flex;align-items:center;justify-content:center;z-index:20
+    }
+    .panel{
+      width:min(420px,92%);background:#fff;border-radius:1rem;padding:1.2rem 1.1rem 1.25rem;
+      box-shadow:0 14px 34px rgba(0,0,0,.35);animation:pop .2s ease-out
+    }
+    @keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .panel h2{margin:.2rem 0 1rem;font-size:1.35rem}
+    .row{display:flex;gap:.55rem;flex-wrap:wrap}
+    .group{margin:.55rem 0}
+    .option{display:flex;align-items:center;gap:.45rem;margin:.25rem 0}
+    .radioWrap{background:#f6f7fb;border:1px solid #dfe4f2;border-radius:.6rem;padding:.55rem .75rem}
+    .startBtn{width:100%;margin-top:.7rem;background:var(--accent);color:#fff}
+    .muted{color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+  <!-- ===== Start Menu ===== -->
+  <div id="overlay" role="dialog" aria-modal="true">
+    <div class="panel">
+      <h2>Start Quiz — Indirect Proportion</h2>
+      <div class="group">
+        <label for="nameInput" style="font-weight:700">Name</label>
+        <input id="nameInput" type="text" placeholder="Enter your name" style="width:100%;padding:.6rem .7rem;border:1.8px solid #c6cfd9;border-radius:.5rem;margin-top:.35rem">
+      </div>
+
+      <div class="group">
+        <div style="font-weight:700;margin-bottom:.2rem">Mode</div>
+        <div class="row">
+          <label class="radioWrap option"><input type="radio" name="mode" value="timer" checked> Timed</label>
+          <label class="radioWrap option"><input type="radio" name="mode" value="target"> Target score</label>
+        </div>
+      </div>
+
+      <div id="timerGroup" class="group">
+        <div style="font-weight:700;margin-bottom:.2rem">Time limit</div>
+        <label class="option"><input type="radio" name="timer" value="600" checked> 10 minutes</label>
+        <label class="option"><input type="radio" name="timer" value="1200"> 20 minutes</label>
+        <label class="option"><input type="radio" name="timer" value="none"> No limit</label>
+      </div>
+
+      <div id="scoreGroup" class="group" style="display:none">
+        <label for="scoreInput" style="font-weight:700">Target score</label>
+        <input id="scoreInput" type="number" min="1" placeholder="e.g. 20" style="width:100%;padding:.55rem .7rem;border:1.8px solid #c6cfd9;border-radius:.5rem;margin-top:.35rem">
+        <div class="muted">You’ll earn <b>2 points</b> for a correct answer on the first try, <b>1 point</b> if you need a second try.</div>
+      </div>
+
+      <button id="startBtn" class="startBtn">Start</button>
+      <div class="muted" style="margin-top:.6rem">Bring <b>pen and paper</b> for your working.</div>
+    </div>
+  </div>
+
+  <!-- ===== Main Card ===== -->
+  <div class="card">
+    <div class="header">
+      <h1>Indirect Proportion Practice</h1>
+      <span class="badge" title="Your name">👤 <span id="playerName">—</span></span>
+      <span class="badge" title="Timer">⏱ <span id="timer">--:--</span></span>
+      <span class="badge" title="Goal">🏆 <span id="goal">—</span></span>
+      <span class="badge" title="Score">✅ <span id="score">0</span></span>
+    </div>
+
+    <div class="body">
+      <div id="question"></div>
+
+      <label id="ansLabel" for="ansInput">Your answer (minutes)</label>
+      <input id="ansInput" type="number" inputmode="numeric" placeholder="Enter a whole number">
+
+      <div id="feedback" aria-live="polite"></div>
+
+      <div class="controls">
+        <button id="checkBtn">Check</button>
+        <button id="nextBtn">Next question</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------------- helpers ---------------- */
+    const pad = n => String(n).padStart(2,'0');
+    const fmt = s => s===null ? '∞' : `${Math.floor(s/60)}:${pad(s%60)}`;
+    const rnd = (a,b)=> Math.floor(Math.random()*(b-a+1))+a;
+    const choice = arr => arr[rnd(0,arr.length-1)];
+    const plural = (n,w,suf='s') => `${n} ${w}${n===1?'':suf}`;
+
+    // Pretty number (for friendliness)
+    const fmtNum = x => x.toLocaleString('en-GB');
+
+    /* ---------------- scenario bank ----------------
+       All numbers are chosen to be friendly. Amounts are kept as multiples of 10.
+    -------------------------------------------------*/
+    const scenarios = [
+      {agent:'printers', singular:'printer', action:'print', item:'booklets',
+       unit:'minutes', times:[10,20,30,40,50,60], rates:[1,2]},
+      {agent:'packing workers', singular:'worker', action:'pack', item:'boxes',
+       unit:'minutes', times:[20,30,40,50,60], rates:[1,2,3]},
+      {agent:'typists', singular:'typist', action:'type', item:'pages',
+       unit:'minutes', times:[10,20,30,40,50,60], rates:[1,2]},
+      {agent:'bakers', singular:'baker', action:'bake', item:'loaves',
+       unit:'hours', times:[2,5,10], rates:[1,2,3]},
+      {agent:'bottling machines', singular:'machine', action:'cap', item:'bottles',
+       unit:'seconds', times:[30,60,90], rates:[1,2,3]}
+    ];
+
+    // Friendly ratios for "different amount" cases
+    const ratioOptions = [
+      {p:1,q:2,label:'half as many'},
+      {p:3,q:2,label:'one and a half times as many'},
+      {p:2,q:1,label:'twice as many'},
+      {p:3,q:1,label:'three times as many'},
+      {p:4,q:1,label:'four times as many'},
+      {p:5,q:1,label:'five times as many'}
+    ];
+
+    function divisors(n, min=2, max=14){
+      const out=[];
+      for(let d=min; d<=max; d++){
+        if(n % d === 0) out.push(d);
+      }
+      return out;
+    }
+
+    /* ---------------- state ---------------- */
+    let score=0, player='—', mode='timer', timeLeft=null, target=null, timerID=null;
+    let cur = { ans:null, first:true, unit:'minutes' };
+
+    /* ---------------- elements ---------------- */
+    const qEl = document.getElementById('question');
+    const ansEl = document.getElementById('ansInput');
+    const fbEl = document.getElementById('feedback');
+    const scoreEl = document.getElementById('score');
+    const playerEl = document.getElementById('playerName');
+    const timerEl = document.getElementById('timer');
+    const goalEl = document.getElementById('goal');
+    const checkBtn = document.getElementById('checkBtn');
+    const nextBtn  = document.getElementById('nextBtn');
+    const ansLabel = document.getElementById('ansLabel');
+
+    /* ---------------- question generator ----------------
+       Indirect proportion principle:
+         amount = agents × rate × time
+       => time₂ = (amount₂ / amount₁) × (agents₁ / agents₂) × time₁
+       Numbers are selected so that the final answer is a whole number.
+    ------------------------------------------------------*/
+    function newQuestion(){
+      fbEl.textContent=''; fbEl.className='';
+      checkBtn.disabled=false; nextBtn.style.display='none';
+      ansEl.value=''; ansEl.focus();
+
+      const s = choice(scenarios);
+
+      const n1 = rnd(3,10);                 // number of agents (3…10)
+      const t1 = choice(s.times);            // base time (friendly)
+      let rate = choice(s.rates);            // items per time-unit per agent
+      let a1 = n1 * rate * t1;               // total items
+
+      // Ensure amounts look nice: multiples of 10
+      let safety=0;
+      while(a1 % 10 !== 0 && safety<20){
+        rate = choice(s.rates);
+        a1 = n1 * rate * t1;
+        safety++;
+      }
+
+      // Keep amounts sensible (avoid very large)
+      if(a1>2500){ return newQuestion(); }
+
+      const type = Math.random() < 0.5 ? 'same' : 'diff';
+
+      // Choose unit label for the answer
+      cur.unit = s.unit;
+      ansLabel.textContent = `Your answer (${s.unit})`;
+
+      let n2, t2, prompt2, a2, ratio;
+
+      if(type==='same'){
+        // Choose n2 so t2 is integer: t2 = n1*t1/n2
+        const n2Choices = divisors(n1*t1, 2, 14);
+        if(n2Choices.length===0) return newQuestion();
+        n2 = choice(n2Choices);
+        t2 = (n1 * t1) / n2;
+
+        prompt2 = `How long would ${plural(n2,s.agent)} take to ${s.action} the same number of ${s.item}?`;
+      }
+      else{
+        // Different amount: pick a friendly ratio p/q
+        // and compute a2 = a1 * p/q, still "nice" (multiple of 10 for typists)
+        let tries=0, good=null;
+        while(!good && tries<30){
+          ratio = choice(ratioOptions);
+          if((a1 * ratio.p) % ratio.q === 0){
+            a2 = (a1 * ratio.p) / ratio.q;
+            const needsEndsWith0 = (s.agent==='typists'); // explicit request
+            if(!needsEndsWith0 || a2 % 10 === 0){
+              // Now ensure we can pick n2 so that t2 is whole:
+              // t2 = (p*n1*t1) / (q*n2)
+              const P = ratio.p * n1 * t1;
+              const n2Choices = [];
+              for(let d=2; d<=14; d++){
+                if(P % (ratio.q * d) === 0) n2Choices.push(d);
+              }
+              if(n2Choices.length){
+                n2 = choice(n2Choices);
+                t2 = (ratio.p * n1 * t1) / (ratio.q * n2);
+                good = true;
+              }
+            }
+          }
+          tries++;
+        }
+        if(!good) return newQuestion();
+
+        // Numbers kept reasonable
+        if(a2 > 3000) return newQuestion();
+
+        prompt2 = `How long would ${plural(n2,s.agent)} take to ${s.action} ${fmtNum(a2)} of these ${s.item}?`;
+      }
+
+      const firstLine = `${plural(n1,s.agent)} take ${fmtNum(t1)} ${s.unit} to ${s.action} ${fmtNum(a1)} identical ${s.item}.`;
+      const assume = `<em>Assume each ${s.singular} works at the same rate.</em>`;
+
+      qEl.innerHTML = `${firstLine}<br><br>${assume}<br><br>${prompt2}`;
+
+      cur.ans = t2;
+      cur.first = true;
+    }
+
+    /* ---------------- check answer ---------------- */
+    checkBtn.onclick = () => {
+      const v = parseInt(ansEl.value, 10);
+      const ok = Number.isInteger(v) && v === cur.ans;
+
+      if(ok){
+        fbEl.textContent = 'Correct! ✅';
+        fbEl.className=''; // not red; only wrong answers should be red
+        score += cur.first ? 2 : 1;
+        scoreEl.textContent = score;
+        checkBtn.disabled = true;
+        nextBtn.style.display='inline-block';
+        if(mode==='target' && score >= target){
+          setTimeout(()=>{ alert('🎉 Target reached!'); location.reload(); }, 80);
+        }
+      }else{
+        fbEl.textContent = "Not quite. Have another go; if you're stuck, ask your teacher for help.";
+        fbEl.className='no'; // red
+        cur.first = false;
+      }
+    };
+
+    nextBtn.onclick = newQuestion;
+
+    /* ---------------- timer ---------------- */
+    function startTimer(){
+      clearInterval(timerID);
+      timerEl.textContent = fmt(timeLeft);
+      if(timeLeft===null) return;
+      timerID = setInterval(()=>{
+        timeLeft--;
+        timerEl.textContent = fmt(timeLeft);
+        if(timeLeft<0){
+          clearInterval(timerID);
+          alert("⏰ Time's up!");
+          location.reload();
+        }
+      },1000);
+    }
+
+    /* ---------------- menu handlers ---------------- */
+    function toggleGroups(){
+      const m = document.querySelector('input[name="mode"]:checked').value;
+      document.getElementById('timerGroup').style.display = m==='timer' ? 'block' : 'none';
+      document.getElementById('scoreGroup').style.display = m==='target' ? 'block' : 'none';
+    }
+    document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', toggleGroups));
+
+    document.getElementById('startBtn').onclick = () => {
+      player = document.getElementById('nameInput').value.trim() || 'Player';
+      playerEl.textContent = player;
+      mode = document.querySelector('input[name="mode"]:checked').value;
+
+      if(mode==='timer'){
+        const sel = document.querySelector('input[name="timer"]:checked').value;
+        timeLeft = sel==='none' ? null : parseInt(sel,10);
+        goalEl.textContent = '—';
+        startTimer();
+      }else{
+        target = parseInt(document.getElementById('scoreInput').value,10);
+        if(!Number.isInteger(target) || target<1){
+          alert('Please enter a positive whole number for the target score.');
+          return;
+        }
+        goalEl.textContent = target;
+        timeLeft = null; timerEl.textContent = '∞';
+      }
+
+      document.getElementById('overlay').style.display='none';
+      newQuestion();
+    };
+
+    window.onload = toggleGroups;
+  </script>
+</body>
+</html>
